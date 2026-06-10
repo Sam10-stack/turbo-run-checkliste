@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Turbo-Run-Checkliste</title>
+
+<style>
+#quoteBox {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 16px;
+  background: rgba(20, 20, 35, 0.6);
+  border-radius: 10px;
+  color: #e0e0ff;
+  font-size: 14px;
+  text-align: right;
+  box-shadow: 0 0 12px #6a00ff;
+  backdrop-filter: blur(4px);
+  animation: glowPulse 3s infinite ease-in-out;
+}
+
+#quoteBox span {
+  display: block;
+  opacity: 0.9;
+}
+
+@keyframes glowPulse {
+  0% { box-shadow: 0 0 8px #6a00ff; }
+  50% { box-shadow: 0 0 16px #00b7ff; }
+  100% { box-shadow: 0 0 8px #6a00ff; }
+}
+
+@keyframes fadeOut {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes runAcross {
+  0% { left: -100px; }
+  100% { left: 110%; }
+}
+
+body {
+  font-family: Arial;
+  max-width: 800px;
+  margin: 20px auto;
+  background: #0d0d16;
+  color: #e0e0ff;
+}
+
+h1 {
+  background: linear-gradient(90deg, #6a00ff, #00b7ff);
+  color: white;
+  padding: 14px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 15px #6a00ff;
+}
+
+h2 {
+  margin-top: 24px;
+  color: #9f6bff;
+  padding-left: 10px;
+  border-left: 4px solid #00b7ff;
+  text-shadow: 0 0 8px #6a00ff;
+}
+
+label {
+  display: block;
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(20, 20, 35, 0.8);
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(106, 0, 255, 0.4);
+}
+
+input[type="text"],
+input[type="date"] {
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  width: 60%;
+  background: #1a1a2e;
+  color: #cfcfff;
+  box-shadow: inset 0 0 8px #6a00ff;
+}
+
+input[type="checkbox"] {
+  transform: scale(1.3);
+  accent-color: #9f6bff;
+  margin-right: 8px;
+}
+
+canvas {
+  border: none;
+  border-radius: 10px;
+  background: #1a1a2e;
+  box-shadow: 0 0 15px #6a00ff;
+}
+
+.btn {
+  margin: 8px 4px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #6a00ff, #00b7ff);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 0 12px #6a00ff;
+}
+
+.btn:hover {
+  box-shadow: 0 0 18px #00b7ff;
+  transform: scale(1.03);
+}
+</style>
+</head>
+
+<body>
+
+<div id="runner" style="display:none; position:fixed; bottom:20px; left:-100px; font-size:40px;">🏃‍♂️💨</div>
+
+<div id="popup" style="
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(106,0,255,0.8);
+  padding: 12px 18px;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 0 12px #6a00ff;
+  animation: fadeOut 3s forwards;
+">
+  🏃‍♂️💨 Turbo-Run gestartet!
+</div>
+
+<h1>🏃‍♂️✨ Turbo-Run Projekt-Checkliste ✨</h1>
+
+<h2>Projektbasis</h2>
+<label>Titel: <input id="titel" type="text"></label>
+<label>Datum: <input id="datum" type="date"></label>
+<label>Auftraggeber: <input id="auftraggeber" type="text"></label>
+<label>Auftragnehmer: <input id="auftragnehmer" type="text"></label>
+
+<h2>Kontrolle</h2>
+<label><input id="ziele" type="checkbox"> Ziele klar definiert</label>
+<label><input id="rollen" type="checkbox"> Rollen geklärt</label>
+<label><input id="zeitplan" type="checkbox"> Zeitplan erstellt</label>
+
+<h2>Kontrollfragen</h2>
+<label><input type="checkbox"> Wird der Zeitplan eingehalten</label>
+<label><input type="checkbox"> Werden die Zwischenziele erreicht</label>
+<label><input type="checkbox"> Gibt es Verzögerungen oder Blocker</label>
+<label><input type="checkbox"> Muss der Plan angepasst werden</label>
+<label><input type="checkbox"> Stimmt das Ergebnis mit dem geplanten Outcome überein</label>
+<label><input type="checkbox"> Funktioniert das Game stabil ohne Fehler</label>
+<label><input type="checkbox"> Sind alle geplanten Features umgesetzt</label>
+<label><input type="checkbox"> Gibt es Abweichungen oder Probleme</label>
+
+<h2>Digitale Unterschrift</h2>
+<canvas id="sign" width="400" height="150"></canvas><br>
+<button class="btn" id="clearSign">Unterschrift löschen</button>
+
+<div>
+  <button class="btn" onclick="saveData()">Speichern</button>
+  <button class="btn" onclick="window.print()">Als PDF drucken</button>
+</div>
+
+<script>
+// Magischer Sound
+function playBeep() {
+  const audio = new (window.AudioContext || window.webkitAudioContext)();
+
+  const osc1 = audio.createOscillator();
+  const gain1 = audio.createGain();
+  osc1.type = "sine";
+  osc1.frequency.setValueAtTime(700, audio.currentTime);
+  gain1.gain.setValueAtTime(0.3, audio.currentTime);
+  gain1.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + 0.3);
+  osc1.connect(gain1).connect(audio.destination);
+  osc1.start();
+  osc1.stop(audio.currentTime + 0.3);
+
+  const osc2 = audio.createOscillator();
+  const gain2 = audio.createGain();
+  osc2.type = "triangle";
+  osc2.frequency.setValueAtTime(1000, audio.currentTime + 0.05);
+  gain2.gain.setValueAtTime(0.2, audio.currentTime + 0.05);
+  gain2.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + 0.25);
+  osc2.connect(gain2).connect(audio.destination);
+  osc2.start(audio.currentTime + 0.05);
+  osc2.stop(audio.currentTime + 0.25);
+}
+
+function saveData() {
+  playBeep();
+
+  const runner = document.getElementById("runner");
+  runner.style.display = "block";
+  runner.style.animation = "none";
+  void runner.offsetWidth;
+  runner.style.animation = "runAcross 1.2s linear forwards";
+
+  setTimeout(() => {
+    runner.style.display = "none";
+  }, 1200);
+
+  const fields = ["titel", "datum", "auftraggeber", "auftragnehmer", "ziele", "rollen", "zeitplan"];
+
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el.type === "checkbox") {
+      localStorage.setItem("chk_" + id, el.checked);
+    } else {
+      localStorage.setItem("chk_" + id, el.value);
+    }
+  });
+
+  alert("✔ Checkliste gespeichert!\n🏃‍♂️ Weiter geht’s mit Turbo-Run!");
+}
+
+// Signatur
+const canvas = document.getElementById("sign");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+
+canvas.addEventListener("mousedown", () => drawing = true);
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mouseleave", () => drawing = false);
+canvas.addEventListener("mousemove", draw);
+
+canvas.addEventListener("touchstart", e => { drawing = true; e.preventDefault(); });
+canvas.addEventListener("touchend", e => { drawing = false; e.preventDefault(); });
+canvas.addEventListener("touchmove", e => {
+  const rect = canvas.getBoundingClientRect();
+  const t = e.touches[0];
+  drawPos(t.clientX - rect.left, t.clientY - rect.top);
+  e.preventDefault();
+});
+
+function draw(e) {
+  if (!drawing) return;
+  const rect = canvas.getBoundingClientRect();
+  drawPos(e.clientX - rect.left, e.clientY - rect.top);
+}
+
+function drawPos(x, y) {
+  ctx.fillStyle = "black";
+  ctx.beginPath();
+  ctx.arc(x, y, 2, 0, Math.PI*2);
+  ctx.fill();
+}
+
+document.getElementById("clearSign").onclick = () => {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+};
+</script>
+
+<div id="quoteBox">
+  <span>✨ Stay focused. Stay fast.</span>
+  <span>⚡ Powered by Samantha and Gabija</span>
+</div>
+
+</body>
+</html>
